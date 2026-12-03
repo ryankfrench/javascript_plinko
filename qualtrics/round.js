@@ -279,30 +279,29 @@ Qualtrics.SurveyEngine.addOnReady(function()
     }
   }
 
-  var urn = parseUrn(readEmbedded("urn_r" + ROUND));
-  var picked = urnIndex();
-  var chosenPath = "";
-  if (picked.error) {
-    if (window.console) console.error(picked.error);
-    failed();
-  } else if (urn.error) {
-    if (window.console) console.error(urn.error);
-    failed();
-  } else if (picked.index >= urn.list.length) {
-    if (window.console) {
-      console.error("Plinko urn index " + picked.index + " is past the end of the urn.");
-    }
-    failed();
-  } else if (!/^[LR]{8}$/.test(urn.list[picked.index])) {
-    if (window.console) {
-      console.error("Plinko urn path at index " + picked.index + " is not 8 L/R steps.");
-    }
-    failed();
-  } else {
-    chosenPath = urn.list[picked.index];
+var urnStr = "${e://Field/plinko_urn_r1}";
+var urn = urnStr.split(",");
+var picked = urnIndex();
+var chosenPath = "";
+if (picked.error) {
+  if (window.console) console.error(picked.error);
+  failed();
+} else if (picked.index >= urn.length) {
+  if (window.console) {
+    console.error("Plinko urn index " + picked.index + " is past the end of the urn.");
   }
+  failed();
+} else if (!/^[LR]{8}$/.test(urn[picked.index])) {
+  if (window.console) {
+    console.error("Plinko urn path at index " + picked.index + " is not 8 L/R steps.");
+  }
+  failed();
+} else {
+  chosenPath = urn[picked.index];
+}
 
   if (chosenPath) {
+    embed("plinko_r" + ROUND + "_path", chosenPath);
     var script = document.createElement("script");
     script.src = SCRIPT_URL;
     script.onload = function () {
